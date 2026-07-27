@@ -123,7 +123,7 @@ impl get_size2::GetSize for StaticClassLiteral<'_> {}
 /// The outcome of dispatching a frozen-dataclass method on a subclass instance.
 #[derive(Clone, Copy)]
 pub(crate) enum FrozenDataclassDispatch<'db> {
-    /// A reachable frozen dataclass rejects modification of one of its fields.
+    /// A reachable frozen dataclass rejects assignment to or deletion of one of its fields.
     FrozenField,
     /// Every reachable frozen method delegates past this base.
     Delegate(StaticClassLiteral<'db>),
@@ -1962,8 +1962,8 @@ impl<'db> StaticClassLiteral<'db> {
     /// Returns the outcome of an inherited frozen-dataclass method for `name`.
     ///
     /// For a non-field, CPython delegates past each generated frozen method. Preserving the final
-    /// frozen base lets assignment validation perform the same `super()` lookup without hiding a
-    /// later method or an attribute's descriptor.
+    /// frozen base lets assignment and deletion validation perform the same `super()` lookup
+    /// without bypassing a later method or the attribute's descriptor.
     pub(crate) fn inherited_frozen_dataclass_dispatch(
         self,
         db: &'db dyn Db,
